@@ -26,6 +26,8 @@ Possible results:
 | `offline` | ADB transport is stale | Reconnect USB, then run `adb kill-server` and `adb start-server` if needed. |
 | `device` | ADB is ready | Continue with the launcher. |
 
+Before retrying, open the phone's **USB settings** and select **File transfer / Android Auto**. The launcher requires both **USB debugging** and a data-capable USB mode; a charge-only connection can leave `adb devices` empty even when the phone is charging.
+
 ## Gnirehtet is not found
 
 The default expected path is:

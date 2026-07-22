@@ -104,7 +104,13 @@ The launcher also supports a custom runtime folder through the `GNIREHTET_HOME` 
 1. Open **Settings → About phone → Software information**.
 2. Tap **Build number** seven times.
 3. Open **Developer options** and enable **USB debugging**.
-4. Connect the phone and accept the computer's RSA authorization prompt.
+4. Connect the phone with a USB data cable and accept the computer's RSA authorization prompt.
+5. Open the phone's **USB settings** notification and set **USB controlled by → This device**.
+6. Under **Use USB for**, select **File transfer / Android Auto**. A charge-only mode will not work.
+
+![Android USB settings — select File transfer / Android Auto](docs/images/android-usb-file-transfer-guide.png)
+
+> **Important:** USB debugging alone is not enough. The USB connection must be in **File transfer / Android Auto** mode while the launcher starts, otherwise ADB/Gnirehtet may not detect the phone.
 
 Google's current instructions are available in [Configure on-device developer options](https://developer.android.com/studio/debug/dev-options).
 

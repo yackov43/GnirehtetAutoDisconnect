@@ -71,9 +71,16 @@ Reference: [Google's developer-options guide](https://developer.android.com/stud
 
 1. Connect the phone with a USB data cable.
 2. Unlock the phone.
-3. Select a data-capable USB mode if the manufacturer requires it.
-4. Accept **Allow USB debugging?** and optionally select **Always allow from this computer**.
-5. Verify:
+3. Accept **Allow USB debugging?** and optionally select **Always allow from this computer**.
+4. Open the phone's **USB settings** notification.
+5. Set **USB controlled by** to **This device**.
+6. Under **Use USB for**, select **File transfer / Android Auto**.
+
+![English USB settings reference — choose File transfer / Android Auto](images/android-usb-file-transfer-guide.png)
+
+> **Important:** USB debugging must be enabled and the active USB mode must be **File transfer / Android Auto**. Charging-only mode, or a cable without data lines, will prevent ADB and Gnirehtet from working.
+
+7. Verify:
 
 ```powershell
 adb devices
