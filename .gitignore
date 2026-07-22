@@ -1,0 +1,42 @@
+# Windows and local runtime files
+Thumbs.db
+Desktop.ini
+*.lnk
+*.log
+*.flag
+
+# Android / Gradle
+.gradle/
+**/.gradle/
+**/build/
+local.properties
+*.jks
+*.keystore
+
+# HyperFrames / Node
+node_modules/
+VideoSourceCode/renders/
+VideoSourceCode/snapshots/
+VideoSourceCode/.thumbnails/
+VideoSourceCode/.waveform-cache/
+VideoSourceCode/.media/
+VideoSourceCode/audio_meta.json
+VideoSourceCode/AGENTS.md
+VideoSourceCode/CLAUDE.md
+
+# Local agent configuration
+.agents/
+.codex/
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp

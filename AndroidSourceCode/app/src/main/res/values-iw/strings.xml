@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gnirehtet Auto Disconnect</string>
+    <string name="status_active">מצב ניטור: פעיל (USB מחובר)</string>
+    <string name="status_inactive">מצב ניטור: כבוי</string>
+    <string name="status_waiting">מצב ניטור: בהמתנה לחיבור USB</string>
+    <string name="desc_active">האפליקציה מנטרת כעת חיבורי USB ברקע...</string>
+    <string name="desc_inactive">הפעל את הניטור כדי לנתק את ה-VPN אוטומטית בעת ניתוק USB.</string>
+    <string name="desc_waiting">שירות הניטור פעיל וממתין לחיבור כבל ה-USB...</string>
+    <string name="required_permissions">הרשאות נדרשות:</string>
+    <string name="permission_overlay">הצגה מעל אפליקציות אחרות</string>
+    <string name="permission_notifications">התראות (נדרש עבור ריצת רקע)</string>
+    <string name="status_approved">מאושר</string>
+    <string name="status_missing">חסר</string>
+    <string name="btn_approve">אשר</string>
+    <string name="btn_start">הפעל ניטור</string>
+    <string name="btn_stop">עצור ניטור</string>
+    <string name="warning_permissions">אנא הענק את ההרשאות הנדרשות כדי לאפשר את הפעלת הניטור.</string>
+    <string name="notification_text">מנטר חיבור USB לניתוק ה-VPN...</string>
+</resources>

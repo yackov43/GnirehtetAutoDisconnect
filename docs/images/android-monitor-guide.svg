@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+  <title id="title">Gnirehtet Auto Disconnect Android application illustrated guide</title>
+  <desc id="desc">Android monitor screen with active status, approved permissions, and Stop Monitor button.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#06101d"/><stop offset="1" stop-color="#102943"/></linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#000" flood-opacity=".5"/></filter>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <text x="80" y="92" fill="#f8fafc" font-family="Segoe UI,Arial" font-size="48" font-weight="700">Android companion app</text>
+  <text x="80" y="136" fill="#94a3b8" font-family="Segoe UI,Arial" font-size="23">Illustrated guide · permissions approved · USB connected</text>
+  <g filter="url(#shadow)">
+    <rect x="470" y="170" width="500" height="660" rx="58" fill="#111827" stroke="#475569" stroke-width="10"/>
+    <rect x="500" y="205" width="440" height="590" rx="28" fill="#f8fafc"/>
+    <rect x="500" y="205" width="440" height="78" rx="28" fill="#e2e8f0"/>
+    <rect x="500" y="256" width="440" height="27" fill="#e2e8f0"/>
+    <text x="532" y="254" fill="#2563eb" font-family="Segoe UI,Arial" font-size="25" font-weight="700">Gnirehtet Auto Disconnect</text>
+    <rect x="528" y="310" width="384" height="112" rx="22" fill="#e8f5e9"/>
+    <text x="720" y="350" text-anchor="middle" fill="#2e7d32" font-family="Segoe UI,Arial" font-size="24" font-weight="700">Monitor Status: Active</text>
+    <text x="720" y="383" text-anchor="middle" fill="#334155" font-family="Segoe UI,Arial" font-size="17">USB connected · monitoring in background</text>
+    <rect x="528" y="448" width="384" height="196" rx="22" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+    <text x="552" y="485" fill="#0f172a" font-family="Segoe UI,Arial" font-size="19" font-weight="700">Required Permissions</text>
+    <text x="552" y="535" fill="#334155" font-family="Segoe UI,Arial" font-size="18">Display over other apps</text><text x="866" y="535" text-anchor="end" fill="#2e7d32" font-family="Segoe UI,Arial" font-size="25" font-weight="700">✓</text>
+    <text x="552" y="588" fill="#334155" font-family="Segoe UI,Arial" font-size="18">Notifications</text><text x="866" y="588" text-anchor="end" fill="#2e7d32" font-family="Segoe UI,Arial" font-size="25" font-weight="700">✓</text>
+    <rect x="528" y="693" width="384" height="66" rx="33" fill="#dc2626"/>
+    <text x="720" y="735" text-anchor="middle" fill="white" font-family="Segoe UI,Arial" font-size="23" font-weight="700">Stop Monitor</text>
+  </g>
+  <g font-family="Segoe UI,Arial">
+    <circle cx="250" cy="350" r="34" fill="#10b981"/><text x="239" y="361" fill="white" font-size="30" font-weight="700">1</text>
+    <text x="80" y="414" fill="#f8fafc" font-size="27" font-weight="700">Grant permissions</text><text x="80" y="449" fill="#cbd5e1" font-size="19">Approve overlay and notifications.</text>
+    <circle cx="1180" cy="350" r="34" fill="#2563eb"/><text x="1169" y="361" fill="white" font-size="30" font-weight="700">2</text>
+    <text x="1030" y="414" fill="#f8fafc" font-size="27" font-weight="700">Start monitoring</text><text x="1030" y="449" fill="#cbd5e1" font-size="19">Connect USB, then start the monitor.</text>
+    <circle cx="1180" cy="610" r="34" fill="#f59e0b"/><text x="1169" y="621" fill="white" font-size="30" font-weight="700">3</text>
+    <text x="1030" y="674" fill="#f8fafc" font-size="27" font-weight="700">Unplug safely</text><text x="1030" y="709" fill="#cbd5e1" font-size="19">The stale VPN stops automatically.</text>
+  </g>
+  <path d="M292 350h140M1008 350h130M1008 610h130" stroke="#64748b" stroke-width="3" stroke-dasharray="8 8"/>
+  <text x="80" y="854" fill="#64748b" font-family="Segoe UI,Arial" font-size="18">Gnirehtet Auto Disconnect · Yaakov Mosseri · github.com/yackov43</text>
+</svg>

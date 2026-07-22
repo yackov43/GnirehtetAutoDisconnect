@@ -1,0 +1,13 @@
+Created by Yaakov Mosseri, Gnirehtet Auto Disconnect is built for moments when staying connected matters.
+
+In emergencies, bomb shelters and secure rooms often lose cellular coverage. If a wired Windows computer is available, Gnirehtet can share its internet with an Android phone through USB.
+
+But unplugging the cable can leave Gnirehtet's VPN tunnel active. Android keeps routing traffic through a dead connection, blocking both mobile data and Wi-Fi.
+
+This project fixes that automatically. A lightweight Android foreground service detects the USB disconnection and immediately stops the stale VPN. Internet access returns without opening settings.
+
+The Windows launcher installs the companion app, grants the required permissions, starts reverse tethering, and keeps monitoring synchronized.
+
+Download the open-source project, complete guide, Android source, and Windows launcher from GitHub.
+
+Gnirehtet Auto Disconnect, created and open-sourced by Yaakov Mosseri. Find it on GitHub under the user yackov43.

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #020617;
+      }
+      body {
+        font-family: "Outfit", sans-serif;
+        color: #f8fafc;
+        -webkit-font-smoothing: antialiased;
+      }
+      
+      /* Global Layout & Background */
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+      
+      .bg-gradient {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
+        z-index: 1;
+      }
+      
+      .bg-glow {
+        position: absolute;
+        width: 800px;
+        height: 800px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, rgba(59, 130, 246, 0.05) 50%, transparent 100%);
+        border-radius: 50%;
+        z-index: 2;
+        top: 10%;
+        left: 30%;
+        filter: blur(80px);
+      }
+
+      /* Clip Wrapper Styling */
+      .clip {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 80px;
+      }
+      
+      /* Text Styles */
+      h1 {
+        font-size: 80px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 20px;
+        letter-spacing: -2px;
+        line-height: 1.1;
+      }
+      
+      .accent-green {
+        background: linear-gradient(135deg, #34d399 0%, #059669 100%) !important;
+        -webkit-background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+      }
+      
+      .accent-blue {
+        background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%) !important;
+        -webkit-background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+      }
+      
+      .accent-red {
+        background: linear-gradient(135deg, #f87171 0%, #dc2626 100%) !important;
+        -webkit-background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+      }
+      
+      p.subtitle {
+        font-size: 32px;
+        color: #94a3b8;
+        max-width: 1200px;
+        text-align: center;
+        line-height: 1.5;
+        font-weight: 400;
+      }
+
+      /* Card layout */
+      .card {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 40px;
+        backdrop-filter: blur(16px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      }
+      
+      /* Scene-specific Styles */
+      
+      /* Scene 1: Intro */
+      .icon-container {
+        display: flex;
+        gap: 60px;
+        margin-bottom: 50px;
+      }
+      .icon-wrapper {
+        width: 240px;
+        height: 240px;
+        border-radius: 60px;
+        overflow: hidden;
+        border: 4px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+      }
+      .icon-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .creator-credit {
+        margin-top: 26px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 22px;
+        color: #cbd5e1;
+        letter-spacing: 0.2px;
+      }
+      
+      /* Scene 2: The Problem */
+      .split-layout {
+        display: flex;
+        width: 100%;
+        max-width: 1400px;
+        gap: 80px;
+        align-items: center;
+      }
+      .split-left {
+        flex: 1.2;
+      }
+      .split-right {
+        flex: 0.8;
+        display: flex;
+        justify-content: center;
+      }
+      .warning-card {
+        border-color: rgba(220, 38, 38, 0.2);
+        background: rgba(20, 10, 10, 0.5);
+      }
+      
+      /* Scene 3: The Solution */
+      .phone-mockup {
+        width: 320px;
+        height: 640px;
+        background: #090d16;
+        border: 8px solid #475569;
+        border-radius: 48px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        box-shadow: 0 40px 80px rgba(0,0,0,0.7), inset 0 0 20px rgba(255,255,255,0.05);
+      }
+      .phone-header {
+        text-align: center;
+        font-weight: 800;
+        font-size: 20px;
+        color: #f8fafc;
+      }
+      .phone-screen {
+        flex: 1;
+        background: #020617;
+        border-radius: 24px;
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .phone-status {
+        background: rgba(16, 185, 129, 0.2);
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        border-radius: 16px;
+        padding: 12px 24px;
+        color: #34d399;
+        font-weight: 800;
+        font-size: 20px;
+        width: 100%;
+        text-align: center;
+      }
+      .phone-btn {
+        background: #2563eb;
+        color: #ffffff;
+        font-weight: 600;
+        padding: 12px 24px;
+        border-radius: 16px;
+        font-size: 16px;
+        width: 100%;
+        text-align: center;
+      }
+      
+      /* Scene 4: Features */
+      .features-row {
+        display: flex;
+        gap: 40px;
+        width: 100%;
+        max-width: 1400px;
+        margin-top: 40px;
+      }
+      .feature-box {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+      }
+      .feature-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 20px;
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+      }
+      
+      /* Scene 5: Outro */
+      .github-link {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 36px;
+        color: #34d399;
+        margin-top: 40px;
+        border: 1px solid rgba(52, 211, 153, 0.2);
+        background: rgba(52, 211, 153, 0.05);
+        padding: 16px 40px;
+        border-radius: 99px;
+        box-shadow: 0 0 30px rgba(52, 211, 153, 0.1);
+      }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-qbnw" id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1920" data-height="1080">
+      
+      <!-- Voice Over Audio File (Framework Owned Playback) -->
+      <audio data-hf-id="hf-qeop" id="voiceover" src="assets/voiceover-yaakov.wav" data-start="0" data-duration="57.92" data-volume="1"></audio>
+
+      <!-- Background Music Loop (Ducked during voiceover) -->
+      <audio data-hf-id="hf-pmcr" id="bgm" src="assets/bgm.mp3" data-start="0" data-duration="60" data-track-index="5" data-volume="0.32"></audio>
+
+      <!-- Static Background Shared Across All Scenes -->
+      <div data-hf-id="hf-zb1e" class="bg-gradient"></div>
+      <div data-hf-id="hf-rc9h" class="bg-glow"></div>
+
+      <!-- SCENE 1: Introduction & Use-Case (0s -> 10.2s) -->
+      <div data-hf-id="hf-p6ek" id="scene1" class="clip" data-start="0" data-duration="10.2">
+        <div data-hf-id="hf-kgn2" id="s1-content" style="display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%;">
+          <div data-hf-id="hf-ipu9" class="icon-container">
+            <div data-hf-id="hf-ba6s" class="icon-wrapper" id="s1-icon1">
+              <img data-hf-id="hf-rljv" src="assets/app_icon.jpg" alt="Android App Icon">
+            </div>
+            <div data-hf-id="hf-jy2n" class="icon-wrapper" id="s1-icon2">
+              <img data-hf-id="hf-gqmg" src="assets/pc_icon.jpg" alt="PC Shortcut Icon">
+            </div>
+          </div>
+          <h1 data-hf-id="hf-3j03" id="s1-title">Emergency <span data-hf-id="hf-5d3e" class="accent-green">USB Internet</span></h1>
+          <p data-hf-id="hf-p2hi" class="subtitle" id="s1-subtitle">Got no cellular signal in your bomb shelter? Share wired PC internet to your phone!</p>
+          <p data-hf-id="hf-9g1f" class="creator-credit" id="s1-credit">Created &amp; open-sourced by Yaakov Mosseri · github.com/yackov43</p>
+        </div>
+      </div>
+
+      <!-- SCENE 2: The Problem (10.0s -> 22.2s) -->
+      <div data-hf-id="hf-x5y6" id="scene2" class="clip" data-start="10.0" data-duration="12.2">
+        <div data-hf-id="hf-mfca" id="s2-content" class="split-layout">
+          <div data-hf-id="hf-3ad6" class="split-left">
+            <h1 data-hf-id="hf-w8qw" id="s2-title">The <span data-hf-id="hf-okik" class="accent-red">Connection Lock</span></h1>
+            <p data-hf-id="hf-3yfw" class="subtitle" style="text-align: left; margin-bottom: 30px;" id="s2-desc">
+              When you unplug your phone from the computer, the Gnirehtet VPN tunnel remains active on Android.
+            </p>
+            <div data-hf-id="hf-ypon" class="card warning-card" id="s2-card">
+              <p data-hf-id="hf-dvko" style="font-size: 26px; line-height: 1.4; color: #fca5a5;">
+                ⚠️ This dead tunnel blocks all mobile data and Wi-Fi, leaving you completely offline!
+              </p>
+            </div>
+          </div>
+          <div data-hf-id="hf-a6cf" class="split-right" id="s2-icon-wrap">
+            <svg data-hf-id="hf-m4l8" width="300" height="300" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+              <path data-hf-id="hf-srfn" d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line data-hf-id="hf-0inb" x1="12" y1="9" x2="12" y2="13" />
+              <line data-hf-id="hf-wkov" x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3: The Solution (22.0s -> 36.2s) -->
+      <div data-hf-id="hf-6pm6" id="scene3" class="clip" data-start="22.0" data-duration="14.2">
+        <div data-hf-id="hf-0a63" id="s3-content" class="split-layout">
+          <div data-hf-id="hf-ts8v" class="split-left" id="s3-mockup-wrap">
+            <div data-hf-id="hf-gkzk" class="phone-mockup">
+              <div data-hf-id="hf-xzb5" class="phone-header">Galaxy S24</div>
+              <div data-hf-id="hf-9o7x" class="phone-screen">
+                <div data-hf-id="hf-xeuz" style="font-weight:800; font-size:16px; color:#94a3b8;">Gnirehtet Monitor</div>
+                <div data-hf-id="hf-0pmn" class="phone-status">Monitor Status: Active</div>
+                <div data-hf-id="hf-fvz1" class="phone-btn">Stop Monitor</div>
+              </div>
+            </div>
+          </div>
+          <div data-hf-id="hf-2nbt" class="split-right" style="flex:1.2; flex-direction:column; justify-content:center; align-items:flex-start;">
+            <h1 data-hf-id="hf-tnis" id="s3-title">Gnirehtet <span data-hf-id="hf-f8uw" class="accent-green">Auto Disconnect</span></h1>
+            <p data-hf-id="hf-3jno" class="subtitle" style="text-align: left; margin-bottom: 24px;" id="s3-desc1">
+              A lightweight Kotlin background service running on your device.
+            </p>
+            <p data-hf-id="hf-c0lc" class="subtitle" style="text-align: left; color:#cbd5e1;" id="s3-desc2">
+              It registers a dynamic broadcast receiver. As soon as the USB cable is unplugged, it immediately shuts down the VPN tunnel, instantly restoring your mobile data!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 4: Setup & Script (36.0s -> 46.2s) -->
+      <div data-hf-id="hf-svne" id="scene4" class="clip" data-start="36.0" data-duration="10.2">
+        <div data-hf-id="hf-1aeb" id="s4-content" style="display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%;">
+          <h1 data-hf-id="hf-0r1b">One-Click <span data-hf-id="hf-jy0z" class="accent-blue">Deployment</span></h1>
+          <div data-hf-id="hf-2ana" class="features-row">
+            <div data-hf-id="hf-in8j" class="card feature-box" id="s4-card1">
+              <div data-hf-id="hf-ica7" class="feature-icon">⚡</div>
+              <h3 data-hf-id="hf-hj1l">Wired Connection</h3>
+              <p data-hf-id="hf-ia9a" style="color:#94a3b8; font-size:18px; line-height:1.4;">Establish reverse tethering instantly to get fast, stable internet in signal-dead zones.</p>
+            </div>
+            <div data-hf-id="hf-9zco" class="card feature-box" id="s4-card2">
+              <div data-hf-id="hf-of54" class="feature-icon">⚙️</div>
+              <h3 data-hf-id="hf-jbqe">Automated Batch</h3>
+              <p data-hf-id="hf-2a62" style="color:#94a3b8; font-size:18px; line-height:1.4;">Windows script automatically installs the companion app and configures required permissions in one click.</p>
+            </div>
+            <div data-hf-id="hf-ar0h" class="card feature-box" id="s4-card3">
+              <div data-hf-id="hf-5txc" class="feature-icon">🔋</div>
+              <h3 data-hf-id="hf-gox3">Seamless Fallback</h3>
+              <p data-hf-id="hf-rxiu" style="color:#94a3b8; font-size:18px; line-height:1.4;">Safely disconnects VPN on unplug, switching your phone back to mobile networks instantly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 5: Outro (46.0s -> 60.0s) -->
+      <div data-hf-id="hf-j5f0" id="scene5" class="clip" data-start="46.0" data-duration="14.0">
+        <div data-hf-id="hf-1f7u" id="s5-content" style="display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%;">
+          <h1 data-hf-id="hf-8rej" id="s5-title">Get It <span data-hf-id="hf-k7hu" class="accent-green">Today</span></h1>
+          <p data-hf-id="hf-xeyg" class="subtitle" id="s5-desc">Created and Open-Sourced by Yaakov Mosseri</p>
+          <div data-hf-id="hf-muww" class="github-link" id="s5-link">github.com/yackov43/GnirehtetAutoDisconnect</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- GSAP Animations Definition -->
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Background Music fade in/out
+      tl.fromTo("#bgm", { volume: 0 }, { volume: 0.32, duration: 1.5 }, 0);
+      tl.to("#bgm", { volume: 0, duration: 1.5 }, 58.5);
+
+      // ================= SCENE 1 =================
+      tl.from("#s1-icon1", { scale: 0.5, opacity: 0, rotation: -15, duration: 0.8, ease: "back.out(1.7)" }, 0.5);
+      tl.from("#s1-icon2", { scale: 0.5, opacity: 0, rotation: 15, duration: 0.8, ease: "back.out(1.7)" }, 0.8);
+      tl.from("#s1-title", { y: 40, opacity: 0, duration: 0.8, ease: "power3.out" }, 1.2);
+      tl.from("#s1-subtitle", { y: 20, opacity: 0, duration: 0.8, ease: "power3.out" }, 1.6);
+      tl.from("#s1-credit", { y: 14, opacity: 0, duration: 0.7, ease: "power3.out" }, 2.0);
+      // Out transition
+      tl.to("#s1-content", { y: -100, opacity: 0, duration: 0.5, ease: "power2.in" }, 9.6);
+      tl.set("#s1-content", { visibility: "hidden" }, 10.1);
+
+      // ================= SCENE 2 =================
+      tl.from("#s2-title", { x: -50, opacity: 0, duration: 0.8, ease: "power3.out" }, 10.5);
+      tl.from("#s2-desc", { x: -30, opacity: 0, duration: 0.8, ease: "power3.out" }, 11.0);
+      tl.from("#s2-card", { scale: 0.95, opacity: 0, duration: 0.8, ease: "power3.out" }, 11.5);
+      tl.from("#s2-icon-wrap", { scale: 0.8, opacity: 0, rotation: 10, duration: 1.0, ease: "back.out(1.2)" }, 11.2);
+      // Out transition
+      tl.to("#s2-content", { x: -100, opacity: 0, duration: 0.5, ease: "power2.in" }, 21.5);
+      tl.set("#s2-content", { visibility: "hidden" }, 22.0);
+
+      // ================= SCENE 3 =================
+      tl.from("#s3-mockup-wrap", { y: 100, opacity: 0, duration: 1.0, ease: "power4.out" }, 22.5);
+      tl.from("#s3-title", { x: 50, opacity: 0, duration: 0.8, ease: "power3.out" }, 23.0);
+      tl.from("#s3-desc1", { x: 30, opacity: 0, duration: 0.8, ease: "power3.out" }, 23.5);
+      tl.from("#s3-desc2", { x: 30, opacity: 0, duration: 0.8, ease: "power3.out" }, 24.0);
+      // Out transition
+      tl.to("#s3-content", { opacity: 0, scale: 0.95, duration: 0.5, ease: "power2.in" }, 35.5);
+      tl.set("#s3-content", { visibility: "hidden" }, 36.0);
+
+      // ================= SCENE 4 =================
+      tl.from("#scene4 h1", { y: -30, opacity: 0, duration: 0.8, ease: "power3.out" }, 36.5);
+      tl.from("#s4-card1", { y: 40, opacity: 0, duration: 0.8, ease: "back.out(1.5)" }, 37.0);
+      tl.from("#s4-card2", { y: 40, opacity: 0, duration: 0.8, ease: "back.out(1.5)" }, 37.3);
+      tl.from("#s4-card3", { y: 40, opacity: 0, duration: 0.8, ease: "back.out(1.5)" }, 37.6);
+      // Out transition
+      tl.to("#s4-content", { y: 100, opacity: 0, duration: 0.5, ease: "power2.in" }, 45.5);
+      tl.set("#s4-content", { visibility: "hidden" }, 46.0);
+
+      // ================= SCENE 5 =================
+      tl.from("#s5-title", { scale: 0.9, opacity: 0, duration: 0.8, ease: "power3.out" }, 46.5);
+      tl.from("#s5-desc", { y: 20, opacity: 0, duration: 0.8, ease: "power3.out" }, 47.0);
+      tl.from("#s5-link", { scale: 0.8, opacity: 0, duration: 1.0, ease: "back.out(1.7)" }, 47.5);
+      tl.to("#s5-content", { opacity: 0, duration: 0.5 }, 59.5);
+      tl.set("#s5-content", { visibility: "hidden" }, 60.0);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

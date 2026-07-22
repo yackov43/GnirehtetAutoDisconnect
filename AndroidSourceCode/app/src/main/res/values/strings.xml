@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Gnirehtet Auto Disconnect</string>
+    <string name="status_active">Monitor Status: Active (USB Connected)</string>
+    <string name="status_inactive">Monitor Status: Off</string>
+    <string name="status_waiting">Monitor Status: Waiting for USB</string>
+    <string name="desc_active">The app is now monitoring USB connections in the background...</string>
+    <string name="desc_inactive">Start the monitor to automatically disconnect VPN upon USB unplug.</string>
+    <string name="desc_waiting">The monitoring service is active and waiting for a USB connection...</string>
+    <string name="required_permissions">Required Permissions:</string>
+    <string name="permission_overlay">Display over other apps</string>
+    <string name="permission_notifications">Notifications (required for background execution)</string>
+    <string name="status_approved">Approved</string>
+    <string name="status_missing">Missing</string>
+    <string name="btn_approve">Approve</string>
+    <string name="btn_start">Start Monitor</string>
+    <string name="btn_stop">Stop Monitor</string>
+    <string name="warning_permissions">Please grant required permissions to enable monitoring.</string>
+    <string name="notification_text">Monitoring USB connection to disconnect VPN...</string>
+</resources>
