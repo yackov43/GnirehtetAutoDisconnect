@@ -23,14 +23,15 @@
 ## Watch the 60-second project video
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/yackov43/GnirehtetAutoDisconnect/main/CompiledAssets/GnirehtetAutoDisconnect_Presentation.mp4">
-    <img src="docs/images/video-outro-preview.png" alt="Play the Gnirehtet Auto Disconnect presentation video" width="90%">
+  <a href="https://yackov43.github.io/GnirehtetAutoDisconnect/player.html">
+    <img src="docs/images/project-demo.gif" alt="Animated preview of the Gnirehtet Auto Disconnect presentation" width="90%">
   </a>
 </p>
 
 <p align="center">
-  <strong>▶ Click the preview to play the full video.</strong><br>
-  <a href="CompiledAssets/GnirehtetAutoDisconnect_Presentation.mp4">Open the video file inside this repository</a>
+  <strong>▶ The complete animated preview plays automatically above.</strong><br>
+  <a href="https://yackov43.github.io/GnirehtetAutoDisconnect/player.html"><strong>Open the full video player with sound</strong></a>
+  · <a href="https://github.com/yackov43/GnirehtetAutoDisconnect/releases/download/v1.0.0/GnirehtetAutoDisconnect_Presentation.mp4">MP4 fallback</a>
 </p>
 
 ## Why this project exists

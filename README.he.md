@@ -23,14 +23,15 @@
 ## סרטון הצגת הפרויקט
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/yackov43/GnirehtetAutoDisconnect/main/CompiledAssets/GnirehtetAutoDisconnect_Presentation.mp4">
-    <img src="docs/images/video-outro-preview.png" alt="הפעלת סרטון ההצגה של Gnirehtet Auto Disconnect" width="90%">
+  <a href="https://yackov43.github.io/GnirehtetAutoDisconnect/player.html">
+    <img src="docs/images/project-demo.gif" alt="תצוגה מונפשת של סרטון Gnirehtet Auto Disconnect" width="90%">
   </a>
 </p>
 
 <p align="center">
-  <strong>▶ לחצו על התמונה כדי לצפות בסרטון המלא.</strong><br>
-  <a href="CompiledAssets/GnirehtetAutoDisconnect_Presentation.mp4">פתיחת הסרטון מתוך המאגר</a>
+  <strong>▶ התצוגה המונפשת המלאה מתנגנת אוטומטית למעלה.</strong><br>
+  <a href="https://yackov43.github.io/GnirehtetAutoDisconnect/player.html"><strong>פתיחת נגן הסרטון המלא עם שמע</strong></a>
+  · <a href="https://github.com/yackov43/GnirehtetAutoDisconnect/releases/download/v1.0.0/GnirehtetAutoDisconnect_Presentation.mp4">קישור MP4 חלופי</a>
 </p>
 
 ## למה הפרויקט נוצר?
