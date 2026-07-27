@@ -33,7 +33,7 @@ sequenceDiagram
 
 ## USB-disconnect sequence
 
-Android publishes `ACTION_POWER_DISCONNECTED`. The foreground service's dynamic receiver handles the event while the manifest receiver manages service lifecycle state.
+Android publishes USB device-state changes and `ACTION_POWER_DISCONNECTED`. The foreground service handles either a lost USB data session or a physical power disconnect, while the manifest receiver starts monitoring when an eligible ADB session appears.
 
 ```mermaid
 sequenceDiagram
@@ -52,17 +52,22 @@ sequenceDiagram
 
 ## Windows watcher
 
-`auto_connect_watcher.ps1` runs every two seconds while `watcher_enabled.flag` exists.
+`auto_connect_watcher.ps1` polls the USB-only ADB transport quickly while disconnected and at a moderate rate while connected.
 
-- If no authorized device exists, it stops the desktop relay and clears a stale manual-disconnect flag.
+- Neither the launcher nor the watcher changes USB functions or enables MTP.
+- The Android receiver starts the VPN from `USB_STATE connected=true` plus the ADB function bit; it does not wait for the much later `configured=true`.
+- A USB absence is debounced for one second, then stops the desktop relay and ends the current cable session.
 - If the companion package is missing, it tears down both sides instead of leaving a dead VPN.
-- If `manual_disconnect.flag` exists, it does not reconnect.
+- If `manual_disconnect.flag` exists, it does not reconnect during the current cable session.
+- A physical disconnect clears the manual flag, so the next authorized computer connection starts automatically.
 - If the device and companion app exist but `gnirehtet.exe` is absent, it starts the relay silently.
+- The companion package is checked every two seconds, so uninstalling it promptly tears down the VPN and relay.
+- The launcher registers the silent watcher in the current user's Windows `Run` key.
 
 The script uses a named Windows mutex:
 
 ```text
-Local\GnirehtetAutoConnectWatcher
+Local\GnirehtetAutoConnectWatcherV9
 ```
 
 This guarantees that repeated Connect actions cannot create multiple polling loops or overload ADB.
@@ -73,8 +78,8 @@ By default, state lives in `%USERPROFILE%\gnirehtet`:
 
 | File | Meaning |
 |---|---|
-| `watcher_enabled.flag` | Enables background automatic monitoring. |
-| `manual_disconnect.flag` | Suppresses automatic reconnection until Connect is chosen again or USB is physically removed. |
+| `watcher_enabled_v9.flag` | Enables background automatic monitoring. |
+| `manual_disconnect.flag` | Suppresses automatic reconnection only for the current attached-cable session. |
 | `debug_watcher.log` | Diagnostic watcher activity. Recreated when the watcher starts. |
 
 Set `GNIREHTET_HOME` to relocate the runtime directory.
@@ -85,10 +90,10 @@ Set `GNIREHTET_HOME` to relocate the runtime directory.
 |---|---|
 | `MainActivity` / `MainScreen` | Permission and monitor-status interface. |
 | `DisconnectService` | Foreground service and dynamic USB-disconnect receiver. |
-| `PowerConnectionReceiver` | Starts or stops the monitor in response to power connection changes. |
+| `PowerConnectionReceiver` | Starts the monitor in response to an eligible USB ADB state change. |
 | `MonitorCommandReceiver` | Receives explicit START/STOP broadcasts from the Windows launcher. |
 | `BootReceiver` | Restarts monitoring after boot only when USB state and the manual override allow it. |
-| `MonitorState` | Reads USB power state and persists the manual-stop preference. |
+| `MonitorState` | Reads USB device-mode state and persists the session and manual-stop preferences. |
 
 ## Permissions
 
@@ -103,9 +108,7 @@ Set `GNIREHTET_HOME` to relocate the runtime directory.
 
 ## Manual disconnect behavior
 
-An intentional desktop Disconnect is different from pulling the cable. The launcher creates `manual_disconnect.flag` before terminating Gnirehtet, which prevents the watcher from racing and starting it again. Connect explicitly removes the flag.
-
-When USB is physically absent, the watcher clears the flag so the next real cable connection begins a fresh monitoring cycle.
+An intentional desktop Disconnect is different from pulling the cable. The launcher creates `manual_disconnect.flag` before terminating Gnirehtet, which prevents the watcher from racing and starting it again while that cable remains attached. Connect explicitly removes the flag. A physical USB absence also ends the cable session and clears the override, so a later computer connection starts automatically.
 
 ## Failure-safe behavior
 
@@ -115,7 +118,7 @@ The design prefers a disconnected tunnel over a stale VPN:
 - Missing companion app: stop Android Gnirehtet and the Windows relay.
 - Physical USB disconnect: stop the Android VPN and monitoring service.
 - Repeated launcher actions: mutex keeps one watcher.
-- Intentional disconnect: persistent flag suppresses reconnect.
+- Intentional disconnect: session flag suppresses reconnect until Start or a physical unplug/replug.
 
 ## Third-party boundary
 

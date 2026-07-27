@@ -13,7 +13,12 @@ class MonitorCommandReceiver : BroadcastReceiver() {
 
         when (intent.action) {
             MonitorState.ACTION_START -> {
-                MonitorState.setManuallyStopped(context, false)
+                // This command is sent through `adb -d`; receiving it is itself
+                // proof of an authorized physical USB transport. Samsung's sticky
+                // USB_STATE broadcast can lag behind ADB enumeration, so do not
+                // reject the command based on that secondary signal.
+                MonitorState.confirmUsbDataSession(context)
+                GnirehtetController.start(context)
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         context.startForegroundService(serviceIntent)
@@ -27,7 +32,18 @@ class MonitorCommandReceiver : BroadcastReceiver() {
 
             MonitorState.ACTION_STOP -> {
                 MonitorState.setManuallyStopped(context, true)
+                GnirehtetController.stop(context)
                 context.stopService(serviceIntent)
+            }
+
+            MonitorState.ACTION_QUERY_STATUS -> {
+                val manuallyStopped = MonitorState.isManuallyStopped(context)
+                resultCode = if (manuallyStopped) {
+                    MonitorState.STATUS_MANUALLY_STOPPED
+                } else {
+                    MonitorState.STATUS_MONITORING_ALLOWED
+                }
+                resultData = if (manuallyStopped) "manual_stopped" else "monitoring_allowed"
             }
         }
     }

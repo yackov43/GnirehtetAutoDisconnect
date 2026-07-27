@@ -47,6 +47,7 @@
 
         <receiver android:name=".PowerConnectionReceiver" android:exported="true">
             <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_STATE" />
                 <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
                 <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
             </intent-filter>
@@ -56,6 +57,7 @@
             <intent-filter>
                 <action android:name="com.example.gnirehtetautodisconnect.START_MONITOR" />
                 <action android:name="com.example.gnirehtetautodisconnect.STOP_MONITOR" />
+                <action android:name="com.example.gnirehtetautodisconnect.QUERY_STATUS" />
             </intent-filter>
         </receiver>
 

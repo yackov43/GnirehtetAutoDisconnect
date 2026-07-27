@@ -60,14 +60,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // Register dynamic receiver to listen for power connection changes while the activity is alive
+    // Listen for the earliest computer USB signal while the activity is alive.
+    // Power broadcasts are deliberately not used: a wall charger emits those too.
     powerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val action = intent.action
-            Log.d("MainActivity", "Dynamic powerReceiver received action: $action")
-            if (action == Intent.ACTION_POWER_CONNECTED) {
-                Log.d("MainActivity", "USB Connected! Starting DisconnectService...")
-                MonitorState.setManuallyStopped(context, false)
+            Log.d("MainActivity", "Dynamic USB receiver received action: $action")
+            val computerAttached = MonitorState.isComputerUsbAttached(intent)
+            if (computerAttached && MonitorState.updateUsbDataConnection(context, true)) {
+                Log.d("MainActivity", "Early computer USB signal detected; starting VPN and monitor")
+                GnirehtetController.start(context)
                 val serviceIntent = Intent(context, DisconnectService::class.java)
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -82,17 +84,19 @@ class MainActivity : ComponentActivity() {
         }
     }
     
-    val filter = IntentFilter(Intent.ACTION_POWER_CONNECTED)
+    val filter = IntentFilter(MonitorState.ACTION_USB_STATE)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         registerReceiver(powerReceiver, filter, Context.RECEIVER_EXPORTED)
     } else {
         registerReceiver(powerReceiver, filter)
     }
 
-    // Initial check: start only if USB is connected and the user/desktop did not
+    // Initial check: start only if a computer USB host is attached and the user/desktop did not
     // explicitly stop monitoring during this cable session.
     try {
-        if (MonitorState.isUsbConnected(this) && !MonitorState.isManuallyStopped(this)) {
+        val computerAttached = MonitorState.isComputerUsbAttached(this)
+        if (computerAttached && MonitorState.updateUsbDataConnection(this, true)) {
+            GnirehtetController.start(this)
             val serviceIntent = Intent(this, DisconnectService::class.java)
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -100,13 +104,16 @@ class MainActivity : ComponentActivity() {
                 } else {
                     startService(serviceIntent)
                 }
-                Log.d("MainActivity", "USB already connected on startup - Started DisconnectService")
+                Log.d("MainActivity", "Computer USB already attached on startup; started VPN and monitor")
             } catch (e: Exception) {
                 Log.w("MainActivity", "Failed to auto-start service on startup: ${e.message}")
             }
+        } else if (!MonitorState.isUsbPhysicallyConnected(this)) {
+            // Opening the app with no cable is a genuine end of the old session.
+            MonitorState.updateUsbDataConnection(this, connected = false)
         }
     } catch (e: Exception) {
-        Log.e("MainActivity", "Failed to check initial charging state", e)
+        Log.e("MainActivity", "Failed to check initial USB data state", e)
     }
   }
 

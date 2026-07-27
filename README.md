@@ -45,7 +45,7 @@ The problem appears when the USB cable is unplugged unexpectedly:
 3. Wi-Fi and mobile data appear available, but the phone remains offline.
 4. The user must manually stop the VPN before normal connectivity returns.
 
-Gnirehtet Auto Disconnect watches the USB power state and stops the stale tunnel immediately. A Windows launcher handles installation, permission provisioning, connection, disconnection, and background monitoring.
+Gnirehtet Auto Disconnect starts from Android's earliest computer USB-host signal, without waiting for slow ADB enumeration, and stops the tunnel immediately on unplug. It never changes the phone to MTP/File Transfer mode; a wall charger or power-only cable cannot expose the ADB USB function and is ignored.
 
 ## What is included
 
@@ -105,12 +105,12 @@ The launcher also supports a custom runtime folder through the `GNIREHTET_HOME` 
 2. Tap **Build number** seven times.
 3. Open **Developer options** and enable **USB debugging**.
 4. Connect the phone with a USB data cable and accept the computer's RSA authorization prompt.
-5. Open the phone's **USB settings** notification and set **USB controlled by → This device**.
-6. Under **Use USB for**, select **File transfer / Android Auto**. A charge-only mode will not work.
+5. If ADB does not appear, open the phone's **USB settings** notification and set **USB controlled by → This device**.
+6. Accept the computer's USB-debugging authorization prompt. File transfer mode is optional; an authorized ADB connection is sufficient.
 
-![Android USB settings — select File transfer / Android Auto](docs/images/android-usb-file-transfer-guide.png)
+![Android USB settings reference](docs/images/android-usb-file-transfer-guide.png)
 
-> **Important:** USB debugging alone is not enough. The USB connection must be in **File transfer / Android Auto** mode while the launcher starts, otherwise ADB/Gnirehtet may not detect the phone.
+> **Important:** the cable must carry data and the computer must be authorized for USB debugging. The launcher no longer forces **File transfer / Android Auto**, because changing USB functions can reset the connection and delay detection.
 
 Google's current instructions are available in [Configure on-device developer options](https://developer.android.com/studio/debug/dev-options).
 
@@ -147,7 +147,7 @@ For an intentional disconnect while leaving USB attached:
 2. Choose **1 — Connection Settings**.
 3. Choose **2 — Disconnect Phone from Internet**.
 
-The manual-disconnect flag prevents the background watcher from immediately reconnecting. Selecting **Connect** clears that flag.
+The manual-disconnect flag prevents the background watcher from immediately reconnecting during the current cable session. Selecting **Connect**, or physically unplugging and reconnecting the USB data cable, clears that state.
 
 ## System flow
 
@@ -156,8 +156,8 @@ flowchart LR
     Internet[Wired PC internet] --> Relay[Gnirehtet relay on Windows]
     Relay -->|ADB reverse over USB| VPN[Gnirehtet VPN on Android]
     VPN --> Phone[Android apps]
-    USB[USB power event] --> Companion[Auto Disconnect foreground service]
-    Companion -->|ACTION_POWER_DISCONNECTED| Stop[Gnirehtet STOP intent]
+    USB[Configured USB + ADB event] --> Companion[Auto Disconnect foreground service]
+    Companion -->|USB data disconnect| Stop[Gnirehtet STOP intent]
     Stop --> Recovery[Wi-Fi and mobile data recover]
     Watcher[Single-instance PC watcher] --> Relay
     Watcher --> Companion
@@ -169,7 +169,7 @@ Read [How it works](docs/HOW_IT_WORKS.md) for the complete event sequence, permi
 
 - No root access is required.
 - No analytics, account, cloud service, or remote server is used by the companion app.
-- The service reacts to local USB/power broadcasts.
+- The service requires an enumerated, authorized USB ADB transport; charging power alone never starts it.
 - The Windows launcher uses ADB only for installation, permissions, app state, and Gnirehtet control.
 - `WRITE_SECURE_SETTINGS` is a protected Android permission and is granted through ADB. Review the source before installing if this permission is unsuitable for your environment.
 - The command receiver is intended for local ADB-driven control. Do not install modified builds from untrusted sources.

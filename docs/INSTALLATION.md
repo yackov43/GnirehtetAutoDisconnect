@@ -72,13 +72,13 @@ Reference: [Google's developer-options guide](https://developer.android.com/stud
 1. Connect the phone with a USB data cable.
 2. Unlock the phone.
 3. Accept **Allow USB debugging?** and optionally select **Always allow from this computer**.
-4. Open the phone's **USB settings** notification.
-5. Set **USB controlled by** to **This device**.
-6. Under **Use USB for**, select **File transfer / Android Auto**.
+4. Accept the USB-debugging authorization prompt on the phone.
+5. If ADB remains unavailable, open **USB settings** and set **USB controlled by** to **This device**.
+6. File transfer mode is optional; the watcher uses the authorized USB ADB transport directly.
 
-![English USB settings reference — choose File transfer / Android Auto](images/android-usb-file-transfer-guide.png)
+![English USB settings reference](images/android-usb-file-transfer-guide.png)
 
-> **Important:** USB debugging must be enabled and the active USB mode must be **File transfer / Android Auto**. Charging-only mode, or a cable without data lines, will prevent ADB and Gnirehtet from working.
+> **Important:** USB debugging must be enabled, the computer must be authorized, and the cable must have data lines. The watcher deliberately does not force **File transfer / Android Auto**, because switching USB functions can reset enumeration and delay connection.
 
 7. Verify:
 
@@ -110,23 +110,26 @@ On the first run the launcher performs these operations:
 3. Confirms that an authorized Android device is connected.
 4. Runs `gnirehtet install` for the official client.
 5. Installs the Auto Disconnect APK when missing.
-6. Grants protected settings and notification permissions through ADB.
-7. Allows overlay behavior through Android AppOps.
-8. Adds the two Android packages to the idle whitelist and active standby bucket.
-9. Starts the Gnirehtet relay and the single-instance PC watcher.
-10. Broadcasts `START_MONITOR` to the companion app.
+6. Leaves the phone's USB mode unchanged and starts monitoring from Android's early computer USB-host signal.
+7. Waits for ADB to recover if package installation temporarily resets USB.
+8. Grants and verifies protected settings and notification permissions through ADB.
+9. Allows overlay behavior and Gnirehtet VPN activation through Android AppOps.
+10. Adds the two Android packages to the idle whitelist and active standby bucket.
+11. Registers the silent watcher to start automatically with the current Windows user.
+12. Starts the Gnirehtet relay and the single-instance PC watcher.
+13. Broadcasts `START_MONITOR` to the companion app and verifies the foreground service.
 
-## 6. Approve Android permissions
+## 6. Verify Android permissions
 
 ![Android companion application](images/android-monitor-guide.svg)
 
-Open **Gnirehtet Auto Disconnect** on the phone and confirm:
+The launcher grants these automatically. Open **Gnirehtet Auto Disconnect** only to verify:
 
 - **Display over other apps** — Approved.
 - **Notifications** — Approved on Android 13 and newer.
 - **Monitor Status** — Active while USB is connected.
 
-If Android displays Gnirehtet's VPN consent dialog, approve it. The key/VPN indicator should appear while reverse tethering is active.
+The launcher also authorizes Gnirehtet's VPN AppOp through the already authorized USB ADB connection. The key/VPN indicator should appear while reverse tethering is active without an extra prompt.
 
 ## 7. Test the complete recovery flow
 
