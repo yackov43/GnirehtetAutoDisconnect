@@ -2,13 +2,14 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Reverse Tethering")]
 [assembly: AssemblyDescription("Launcher for Gnirehtet Auto Disconnect")]
 [assembly: AssemblyCompany("Yaakov Mosseri")]
 [assembly: AssemblyProduct("Gnirehtet Auto Disconnect")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.5.2.0")]
+[assembly: AssemblyFileVersion("1.5.2.0")]
 
 internal static class ReverseTetheringLauncher
 {
@@ -66,6 +67,9 @@ internal static class ReverseTetheringLauncher
                 EmbeddedWatcherRunResource,
                 Path.Combine(runtimeDirectory, "run_watcher_silent.vbs")
             );
+            ConfigureWatcherAutoStart(
+                Path.Combine(runtimeDirectory, "run_watcher_silent.vbs")
+            );
 
             using (Process process = Process.Start(startInfo))
             {
@@ -114,6 +118,32 @@ internal static class ReverseTetheringLauncher
             {
                 resourceStream.CopyTo(outputFile);
             }
+        }
+    }
+
+    private static void ConfigureWatcherAutoStart(string watcherVbsPath)
+    {
+        string wscriptPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.System),
+            "wscript.exe"
+        );
+        string command = "\"" + wscriptPath + "\" \"" + watcherVbsPath + "\"";
+
+        using (RegistryKey runKey = Registry.CurrentUser.CreateSubKey(
+            @"Software\Microsoft\Windows\CurrentVersion\Run"
+        ))
+        {
+            if (runKey == null)
+            {
+                throw new InvalidOperationException(
+                    "Could not configure the USB watcher to start with Windows."
+                );
+            }
+            runKey.SetValue(
+                "GnirehtetAutoDisconnectWatcher",
+                command,
+                RegistryValueKind.String
+            );
         }
     }
 }

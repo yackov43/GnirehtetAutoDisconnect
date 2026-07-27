@@ -26,7 +26,7 @@ Possible results:
 | `offline` | ADB transport is stale | Reconnect USB, then run `adb kill-server` and `adb start-server` if needed. |
 | `device` | ADB is ready | Continue with the launcher. |
 
-Before retrying, open the phone's **USB settings** and select **File transfer / Android Auto**. The launcher requires both **USB debugging** and a data-capable USB mode; a charge-only connection can leave `adb devices` empty even when the phone is charging.
+Before retrying, unlock the phone and accept the USB-debugging authorization prompt. The launcher requires a data-capable cable and an authorized USB ADB transport. **File transfer / Android Auto** can help on devices that do not expose ADB in their default mode, but the launcher does not force it because doing so resets USB enumeration.
 
 ## Gnirehtet is not found
 
@@ -91,7 +91,7 @@ The current launcher creates the flag before stopping Gnirehtet. If an older lau
 
 ## Multiple watchers or high ADB activity
 
-Current builds use the named mutex `Local\GnirehtetAutoConnectWatcher`, so only one watcher should remain.
+Current builds use the named mutex `Local\GnirehtetAutoConnectWatcherV9`, so only one current watcher should remain.
 
 Inspect processes:
 

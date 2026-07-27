@@ -1,6 +1,7 @@
 package com.example.gnirehtetautodisconnect.ui.main
 
 import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation3.runtime.NavKey
 import com.example.gnirehtetautodisconnect.DisconnectService
+import com.example.gnirehtetautodisconnect.GnirehtetController
 import com.example.gnirehtetautodisconnect.MonitorState
 import com.example.gnirehtetautodisconnect.R
 
@@ -52,7 +54,33 @@ fun MainScreen(
     
     var serviceRunning by remember { mutableStateOf(DisconnectService.isRunning) }
     var isUsbConnected by remember { mutableStateOf(DisconnectService.isUsbConnected) }
-    var isCharging by remember { mutableStateOf(false) }
+    var isUsbDataConnected by remember { mutableStateOf(false) }
+
+    // Update cable availability immediately from Android's sticky USB state broadcast.
+    // The short foreground-only poll below remains as a fallback for service lifecycle
+    // changes, which are not USB broadcasts themselves.
+    DisposableEffect(context) {
+        val usbReceiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context, intent: Intent) {
+                isUsbDataConnected = MonitorState.isComputerUsbAttached(intent)
+                serviceRunning = DisconnectService.isRunning
+                isUsbConnected = DisconnectService.isUsbConnected
+            }
+        }
+        val usbFilter = IntentFilter(MonitorState.ACTION_USB_STATE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(usbReceiver, usbFilter, Context.RECEIVER_EXPORTED)
+        } else {
+            context.registerReceiver(usbReceiver, usbFilter)
+        }
+        onDispose {
+            try {
+                context.unregisterReceiver(usbReceiver)
+            } catch (_: IllegalArgumentException) {
+                // Already unregistered by the framework during teardown.
+            }
+        }
+    }
 
     // Launcher for notification permission
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -68,14 +96,14 @@ fun MainScreen(
             serviceRunning = DisconnectService.isRunning
             isUsbConnected = DisconnectService.isUsbConnected
             
-            // Query dynamic USB plug/unplug (charging) state
+            // Query the USB device-mode state, not merely whether the phone is charging.
             try {
-                isCharging = MonitorState.isUsbConnected(context)
+                isUsbDataConnected = MonitorState.isComputerUsbAttached(context)
             } catch (e: Exception) {
-                isCharging = false
+                isUsbDataConnected = false
             }
             
-            kotlinx.coroutines.delay(1000)
+            kotlinx.coroutines.delay(250)
         }
     }
 
@@ -213,11 +241,13 @@ fun MainScreen(
                 onClick = {
                     if (serviceRunning) {
                         MonitorState.setManuallyStopped(context, true)
+                        GnirehtetController.stop(context)
                         val intent = Intent(context, DisconnectService::class.java)
                         context.stopService(intent)
                         serviceRunning = false
                     } else {
                         MonitorState.setManuallyStopped(context, false)
+                        GnirehtetController.start(context)
                         val intent = Intent(context, DisconnectService::class.java)
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             context.startForegroundService(intent)
@@ -227,7 +257,9 @@ fun MainScreen(
                         serviceRunning = true
                     }
                 },
-                enabled = allPermissionsGranted && isCharging,
+                // A running monitor must always remain stoppable. USB eligibility is
+                // required only when starting a stopped monitor.
+                enabled = serviceRunning || (allPermissionsGranted && isUsbDataConnected),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),

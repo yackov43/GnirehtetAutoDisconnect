@@ -5,7 +5,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -28,13 +27,17 @@ class DisconnectService : Service() {
     override fun onCreate() {
         super.onCreate()
         isRunning = true
-        isUsbConnected = MonitorState.isUsbConnected(this)
+        isUsbConnected = MonitorState.isComputerUsbAttached(this)
         Log.d("DisconnectService", "Service created")
         createNotificationChannel()
         
-        // Register receiver for ACTION_POWER_DISCONNECTED
+        // Listen for both loss of power and loss of USB enumeration. The latter also
+        // catches switching from a data connection to charge-only without unplugging.
         receiver = PowerDisconnectReceiver()
-        val filter = IntentFilter(Intent.ACTION_POWER_DISCONNECTED)
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+            addAction(MonitorState.ACTION_USB_STATE)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
         } else {
@@ -61,7 +64,7 @@ class DisconnectService : Service() {
             startForeground(1, notification)
         }
 
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
@@ -101,21 +104,20 @@ class DisconnectService : Service() {
 
     inner class PowerDisconnectReceiver : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_POWER_DISCONNECTED) {
+            val shouldStop = MonitorState.shouldStopForUsbEvent(
+                action = intent.action,
+                usbPhysicallyConnected = MonitorState.isUsbPhysicallyConnected(intent),
+            )
+
+            if (shouldStop) {
                 isUsbConnected = false
-                MonitorState.setManuallyStopped(context, false)
-                Log.d("DisconnectService", "Power disconnected! Sending STOP intent to Gnirehtet...")
+                MonitorState.updateUsbDataConnection(context, connected = false)
+                Log.d(
+                    "DisconnectService",
+                    "USB data connection lost (${intent.action}); sending STOP intent to Gnirehtet",
+                )
                 
-                try {
-                    val stopIntent = Intent("com.genymobile.gnirehtet.STOP").apply {
-                        component = ComponentName("com.genymobile.gnirehtet", "com.genymobile.gnirehtet.GnirehtetActivity")
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    context.startActivity(stopIntent)
-                    Log.d("DisconnectService", "STOP Intent sent successfully")
-                } catch (e: Exception) {
-                    Log.e("DisconnectService", "Failed to start GnirehtetActivity", e)
-                }
+                GnirehtetController.stop(context)
                 
                 // Shut down the service automatically on unplug
                 stopSelf()
